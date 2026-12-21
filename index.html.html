@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tranthithuhien - Giáo Dục Cảm Xúc Mầm Non</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Tone.js để tạo hiệu ứng âm thanh vui nhộn khi bé tương tác -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Tải Font Quicksand và Nunito thân thiện cho trẻ mầm non -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Nunito', 'Quicksand', 'sans-serif'],
+                        display: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF7',
+                        softYellow: '#FEF3C7',
+                        softPink: '#FCE7F3',
+                        softBlue: '#E0F2FE',
+                        softGreen: '#DCFCE7',
+                        softPurple: '#F3E8FF',
+                        warmOrange: '#FFEDD5',
+                        brandPrimary: '#FF7A59',
+                        brandSecondary: '#38BDF8',
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'float': 'float 4s ease-in-out infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF7;
+            background-image: radial-gradient(#FDE68A 1px, transparent 1px), radial-gradient(#BAE6FD 1px, #FFFDF7 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            scroll-behavior: smooth;
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(255, 122, 89, 0.12), 0 8px 10px -6px rgba(56, 189, 248, 0.1);
+        }
+        .btn-bounce {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-bounce:hover {
+            transform: translateY(-3px) scale(1.03);
+        }
+        .btn-bounce:active {
+            transform: translateY(1px) scale(0.97);
+        }
+        /* Hiệu ứng bong bóng hít thở */
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.85); opacity: 0.8; }
+            50% { transform: scale(1.25); opacity: 1; }
+        }
+        .breathing-circle {
+            animation: breathe 6s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-amber-200 selection:text-amber-900">
+
+    <!-- Thông báo nổi (Thay thế cho alert) -->
+    <div id="toast-notification" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white border-2 border-amber-400 rounded-2xl px-5 py-3 shadow-xl flex items-center gap-3">
+            <span id="toast-icon" class="text-2xl">🌟</span>
+            <p id="toast-message" class="font-bold text-slate-700 text-sm md:text-base">Thông báo</p>
+        </div>
+    </div>
+
+    <!-- 1. HEADER & ĐIỀU HƯỚNG -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-amber-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo & Tên trang web -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-rose-400 flex items-center justify-center text-white text-2xl shadow-md group-hover:rotate-12 transition-transform">
+                        🌈
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl sm:text-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-sky-500 bg-clip-text text-transparent tracking-tight">
+                            tranthithuhien
+                        </span>
+                        <p class="text-xs font-semibold text-slate-500">Giáo Dục Cảm Xúc Mầm Non</p>
+                    </div>
+                </a>
+
+                <!-- Menu Desktop -->
+                <nav class="hidden md:flex items-center gap-2 lg:gap-4 font-bold text-sm lg:text-base">
+                    <a href="#gioi-thieu" class="px-4 py-2 rounded-xl hover:bg-amber-50 text-slate-600 hover:text-amber-600 transition-colors">Lời Ngỏ</a>
+                    <a href="#nhan-dien-cam-xuc" class="px-4 py-2 rounded-xl hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition-colors">Góc Cảm Xúc</a>
+                    <a href="#hoat-dong-lop" class="px-4 py-2 rounded-xl hover:bg-sky-50 text-slate-600 hover:text-sky-600 transition-colors">Hoạt Động Lớp</a>
+                    <a href="#ket-noi-phu-huynh" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-400 to-amber-400 text-white shadow-md hover:shadow-lg btn-bounce">
+                        💌 Gửi Cảm Xúc
+                    </a>
+                </nav>
+
+                <!-- Nút Menu Mobile -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl bg-amber-50 text-amber-600 hover:bg-amber-100 focus:outline-none" aria-label="Mở menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b-2 border-amber-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#gioi-thieu" class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-amber-50">🌼 Lời Ngỏ Của Cô Hiền</a>
+            <a href="#nhan-dien-cam-xuc" class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-rose-50">😊 Góc Bé Nhận Diện Cảm Xúc</a>
+            <a href="#hoat-dong-lop" class="block px-4 py-3 rounded-xl font-bold text-slate-700 hover:bg-sky-50">🎨 Hoạt Động Tại Lớp Học</a>
+            <a href="#ket-noi-phu-huynh" class="block px-4 py-3 rounded-xl font-bold text-center bg-gradient-to-r from-rose-400 to-amber-400 text-white shadow">💌 Nhật Ký Cảm Xúc & Kết Nối</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION & LỜI CHÀO CỦA CÔ TRẦN THỊ THU HIỀN -->
+    <section id="gioi-thieu" class="pt-8 pb-14 md:pt-14 md:pb-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-10 lg:p-12 card-shadow border-4 border-amber-100 relative overflow-hidden">
+            <!-- Trang trí góc -->
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-amber-100/60 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-sky-100/60 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center relative z-10">
+                <!-- Cột Nội dung -->
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm">
+                        <span>✨</span> Kênh Kết Nối Nhà Trường – Phụ Huynh – Trẻ Mầm Non
+                    </div>
+                    <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-800 leading-tight">
+                        Cùng con gọi tên &amp; <span class="text-rose-500">nuôi dưỡng cảm xúc</span> mỗi ngày!
+                    </h1>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                        Xin chào quý phụ huynh và các con yêu! Cô là <strong class="text-rose-600">Trần Thị Thu Hiền</strong>. Nhằm tăng cường sự phối hợp nhịp nhàng giữa gia đình và nhà trường trong công tác giáo dục cảm xúc cho trẻ, cô xây dựng trang web <strong class="text-amber-600">tranthithuhien</strong> như một ngôi nhà nhỏ ấm áp giúp ba mẹ dễ dàng theo dõi hoạt động của con trên lớp và đồng hành cùng con tại nhà.
+                    </p>
+
+                    <!-- 3 Trụ cột kết nối -->
+                    <div class="grid grid-cols-3 gap-3 pt-2">
+                        <div class="bg-rose-50 p-3 rounded-2xl text-center border border-rose-100">
+                            <div class="text-2xl mb-1">🏫</div>
+                            <div class="font-bold text-xs sm:text-sm text-rose-700">Nhà Trường</div>
+                        </div>
+                        <div class="bg-amber-50 p-3 rounded-2xl text-center border border-amber-100">
+                            <div class="text-2xl mb-1">👨‍👩‍👧‍👦</div>
+                            <div class="font-bold text-xs sm:text-sm text-amber-700">Gia Đình</div>
+                        </div>
+                        <div class="bg-sky-50 p-3 rounded-2xl text-center border border-sky-100">
+                            <div class="text-2xl mb-1">🧸</div>
+                            <div class="font-bold text-xs sm:text-sm text-sky-700">Trẻ Thơ</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-wrap justify-center lg:justify-start gap-4">
+                        <a href="#nhan-dien-cam-xuc" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-base shadow-lg btn-bounce flex items-center gap-2">
+                            <span>🎮</span> Bé Chơi Nhận Diện Cảm Xúc
+                        </a>
+                        <a href="#hoat-dong-lop" class="px-6 py-3.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-base btn-bounce flex items-center gap-2">
+                            <span>📚</span> Xem Hoạt Động Lớp
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cột Hình minh họa SVG Cô giáo và các bé -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="relative w-full max-w-sm bg-gradient-to-b from-sky-100 via-amber-50 to-rose-100 rounded-[2rem] p-6 border-4 border-white shadow-xl animate-float">
+                        <!-- Minh họa SVG sinh động -->
+                        <svg viewBox="0 0 300 260" class="w-full h-auto drop-shadow-sm">
+                            <!-- Mặt trời mỉm cười -->
+                            <circle cx="245" cy="45" r="24" fill="#FBBF24"/>
+                            <circle cx="238" cy="41" r="2.5" fill="#78350F"/>
+                            <circle cx="252" cy="41" r="2.5" fill="#78350F"/>
+                            <path d="M238 49 Q245 55 252 49" stroke="#78350F" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                            
+                            <!-- Đám mây -->
+                            <path d="M40 55 Q40 40 55 40 Q65 28 80 35 Q95 35 95 50 Q105 55 95 65 L45 65 Q35 65 40 55 Z" fill="#FFFFFF" opacity="0.9"/>
+
+                            <!-- Trái tim kết nối ở giữa -->
+                            <path d="M150 95 C150 80, 125 75, 125 95 C125 112, 150 125, 150 125 C150 125, 175 112, 175 95 C175 75, 150 80, 150 95 Z" fill="#F43F5E"/>
+                            
+                            <!-- Nhân vật 1: Bé Vui Vẻ -->
+                            <circle cx="85" cy="165" r="38" fill="#FDE68A" stroke="#F59E0B" stroke-width="3"/>
+                            <circle cx="73" cy="158" r="4" fill="#1E293B"/>
+                            <circle cx="97" cy="158" r="4" fill="#1E293B"/>
+                            <circle cx="66" cy="168" r="5" fill="#FCA5A5" opacity="0.7"/>
+                            <circle cx="104" cy="168" r="5" fill="#FCA5A5" opacity="0.7"/>
+                            <path d="M72 173 Q85 188 98 173" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                            <!-- Tóc nơ -->
+                            <path d="M75 127 L85 135 L95 127 L92 120 L85 128 L78 120 Z" fill="#EC4899"/>
+
+                            <!-- Nhân vật 2: Bé Yêu Thương -->
+                            <circle cx="215" cy="165" r="38" fill="#BAE6FD" stroke="#0EA5E9" stroke-width="3"/>
+                            <path d="M198 158 Q203 152 208 158" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                            <path d="M222 158 Q227 152 232 158" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                            <circle cx="196" cy="168" r="5" fill="#FCA5A5" opacity="0.7"/>
+                            <circle cx="234" cy="168" r="5" fill="#FCA5A5" opacity="0.7"/>
+                            <path d="M204 174 Q215 185 226 174" stroke="#1E293B" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+
+                            <!-- Dải ruy băng tên cô -->
+                            <rect x="45" y="215" width="210" height="32" rx="16" fill="#FFFFFF" stroke="#FDBA74" stroke-width="2"/>
+                            <text x="150" y="236" text-anchor="middle" font-family="Quicksand, sans-serif" font-weight="700" font-size="14" fill="#EA580C">Lớp Học Hạnh Phúc • Cô Thu Hiền</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. GÓC BÉ NHẬN DIỆN CẢM XÚC (TƯƠNG TÁC TRỰC TIẾP) -->
+    <section id="nhan-dien-cam-xuc" class="py-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="px-4 py-1.5 rounded-full bg-rose-100 text-rose-700 font-bold text-sm">Khám Phá Thế Giới Bên Trong</span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mt-3">
+                Góc Bé Nhận Diện Cảm Xúc 🎭
+            </h2>
+            <p class="text-slate-600 mt-2 text-base sm:text-lg">
+                Ba mẹ hãy cùng bé chạm vào từng khuôn mặt bên dưới để lắng nghe âm thanh, gọi tên cảm xúc và học <strong>"Bí kíp cân bằng cảm xúc"</strong> nhé!
+            </p>
+        </div>
+
+        <!-- Lưới 6 thẻ cảm xúc -->
+        <div id="emotion-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5">
+            <!-- Nội dung sẽ được render bằng JS để đảm bảo tính tương tác cao -->
+        </div>
+
+        <!-- Khung hiển thị chi tiết cảm xúc & Bí kíp khi bé chọn -->
+        <div id="emotion-detail-box" class="mt-8 bg-white rounded-[2rem] p-6 sm:p-8 border-4 border-amber-200 card-shadow transition-all duration-300">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <!-- Biểu tượng phóng to -->
+                <div class="md:col-span-4 flex flex-col items-center justify-center p-6 rounded-3xl bg-amber-50 border-2 border-amber-100 text-center">
+                    <div id="detail-emoji" class="text-7xl sm:text-8xl mb-3 transform transition-transform duration-300 hover:scale-110 cursor-pointer" onclick="playEmotionSound(currentEmotionKey)">
+                        😄
+                    </div>
+                    <h3 id="detail-name" class="font-display font-extrabold text-2xl text-amber-700">Vui Vẻ</h3>
+                    <button onclick="playEmotionSound(currentEmotionKey)" class="mt-3 px-4 py-1.5 rounded-full bg-white text-amber-600 font-bold text-xs shadow-sm border border-amber-200 hover:bg-amber-100 flex items-center gap-1.5">
+                        <span>🔊</span> Nghe giai điệu cảm xúc
+                    </button>
+                </div>
+
+                <!-- Mô tả & Bí kíp -->
+                <div class="md:col-span-8 space-y-4">
+                    <div>
+                        <h4 class="font-bold text-sm uppercase tracking-wider text-slate-400">Dấu hiệu nhận biết ở bé:</h4>
+                        <p id="detail-desc" class="text-slate-700 text-base sm:text-lg font-medium mt-1">
+                            Mắt bé sáng lấp lánh, miệng cười tươi tắn, cơ thể tràn đầy năng lượng và muốn chia sẻ niềm vui với mọi người xung quanh.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-gradient-to-r from-sky-50 to-emerald-50 border-2 border-sky-100">
+                        <div class="flex items-center gap-2 font-extrabold text-sky-800 text-base sm:text-lg mb-2">
+                            <span>💡</span> Bí kíp giúp bé nuôi dưỡng &amp; cân bằng cảm xúc:
+                        </div>
+                        <p id="detail-tip" class="text-slate-700 text-sm sm:text-base leading-relaxed">
+                            Ba mẹ hãy khen ngợi cụ thể hành động của con, cùng con vỗ tay ăn mừng hoặc vẽ lại khoảnh khắc vui vẻ này vào sổ tay nhé!
+                        </p>
+                    </div>
+
+                    <!-- Bài tập thực hành nhanh: Hít thở bóng bay (hiện khi cần thư giãn) -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <span class="text-xs sm:text-sm font-semibold text-slate-500">✨ Mẹo nhỏ: Hít thở sâu giúp bé bình tĩnh mọi lúc!</span>
+                        <button onclick="openBreathingModal()" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-600 text-white font-bold text-sm shadow btn-bounce flex items-center gap-2">
+                            <span>🎈</span> Thực hành Thổi Bóng Hít Thở
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. HOẠT ĐỘNG GIÁO DỤC CẢM XÚC TẠI LỚP HỌC -->
+    <section id="hoat-dong-lop" class="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+            <div>
+                <span class="px-4 py-1.5 rounded-full bg-sky-100 text-sky-700 font-bold text-sm">Chương Trình Lớp Học</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mt-3">
+                    Hoạt Động Cảm Xúc Tại Lớp 🎨
+                </h2>
+                <p class="text-slate-600 mt-1 text-base">
+                    Phụ huynh dễ dàng theo dõi các bài học của con trên lớp và thực hành tiếp nối tại nhà.
+                </p>
+            </div>
+
+            <!-- Bộ lọc chủ đề -->
+            <div class="flex flex-wrap gap-2" id="activity-filters">
+                <button onclick="filterActivities('all')" class="filter-btn active px-4 py-2 rounded-xl font-bold text-sm bg-sky-500 text-white shadow transition-all" data-filter="all">
+                    Tất cả
+                </button>
+                <button onclick="filterActivities('story')" class="filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-sky-50 border border-slate-200 transition-all" data-filter="story">
+                    📖 Truyện kể
+                </button>
+                <button onclick="filterActivities('game')" class="filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-sky-50 border border-slate-200 transition-all" data-filter="game">
+                    🎲 Trò chơi
+                </button>
+                <button onclick="filterActivities('art')" class="filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-sky-50 border border-slate-200 transition-all" data-filter="art">
+                    🖌️ Tạo hình
+                </button>
+            </div>
+        </div>
+
+        <!-- Danh sách thẻ hoạt động -->
+        <div id="activities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Được render tự động từ JS -->
+        </div>
+    </section>
+
+    <!-- 4. NHẬT KÝ CẢM XÚC & GÓC KẾT NỐI PHỤ HUYNH -->
+    <section id="ket-noi-phu-huynh" class="py-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+        <div class="bg-gradient-to-br from-rose-50 via-amber-50 to-sky-50 rounded-[2.5rem] p-6 sm:p-10 border-4 border-white card-shadow">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="px-4 py-1.5 rounded-full bg-white text-rose-600 font-bold text-sm shadow-sm">Nhịp Cầu Yêu Thương</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-800 mt-3">
+                    Nhật Ký Cảm Xúc &amp; Kết Nối Phụ Huynh 💌
+                </h2>
+                <p class="text-slate-600 mt-2 text-base">
+                    Hôm nay ở nhà bé cảm thấy thế nào? Ba mẹ hãy cùng con chọn biểu cảm và gửi lời nhắn cho cô <strong>Trần Thị Thu Hiền</strong> nhé!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Form gửi cảm xúc -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-md border-2 border-rose-100">
+                    <h3 class="font-display font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
+                        <span>✍️</span> Check-in Cảm Xúc Của Bé
+                    </h3>
+                    <form id="parent-checkin-form" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Tên của bé ở lớp:</label>
+                            <input type="text" id="child-name" required placeholder="Ví dụ: Bé Minh Khôi (Lớp Chồi)" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-rose-400 focus:outline-none text-sm font-medium">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">Hôm nay ở nhà bé đang cảm thấy:</label>
+                            <div class="grid grid-cols-3 gap-2" id="form-emotion-selector">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="😄 Rất vui vẻ" class="peer sr-only" checked>
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-amber-400 peer-checked:bg-amber-50 text-center transition-all">
+                                        <div class="text-2xl">😄</div>
+                                        <div class="text-xs font-bold mt-1">Vui vẻ</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="🥰 Háo hức" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-rose-400 peer-checked:bg-rose-50 text-center transition-all">
+                                        <div class="text-2xl">🥰</div>
+                                        <div class="text-xs font-bold mt-1">Háo hức</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="😢 Hơi nũng nịu" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-sky-400 peer-checked:bg-sky-50 text-center transition-all">
+                                        <div class="text-2xl">😢</div>
+                                        <div class="text-xs font-bold mt-1">Hơi buồn</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="😠 Hơi cáu kỉnh" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-red-400 peer-checked:bg-red-50 text-center transition-all">
+                                        <div class="text-2xl">😠</div>
+                                        <div class="text-xs font-bold mt-1">Tức giận</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="😨 Cần vỗ về" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-purple-400 peer-checked:bg-purple-50 text-center transition-all">
+                                        <div class="text-2xl">😨</div>
+                                        <div class="text-xs font-bold mt-1">Lo lắng</div>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="childMood" value="🤩 Ngạc nhiên" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl border-2 border-slate-200 peer-checked:border-emerald-400 peer-checked:bg-emerald-50 text-center transition-all">
+                                        <div class="text-2xl">🤩</div>
+                                        <div class="text-xs font-bold mt-1">Ngạc nhiên</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">Chia sẻ của ba mẹ với cô Thu Hiền:</label>
+                            <textarea id="parent-note" rows="3" required placeholder="Ví dụ: Tối qua bé tự biết dọn đồ chơi và kể chuyện cô Hiền dạy ở lớp rất vui..." class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-rose-400 focus:outline-none text-sm"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-bold text-base shadow-md hover:shadow-lg btn-bounce flex items-center justify-center gap-2">
+                            <span>🚀</span> Gửi Lên Bảng Tin Lớp Học
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Bảng tin kết nối lớp học -->
+                <div class="lg:col-span-7 flex flex-col">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display font-bold text-xl text-slate-800 flex items-center gap-2">
+                            <span>📌</span> Bảng Tin Cảm Xúc Gia Đình &amp; Cô Giáo
+                        </h3>
+                        <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">Cập nhật trực tiếp</span>
+                    </div>
+
+                    <div id="community-feed" class="space-y-4 max-h-[460px] overflow-y-auto pr-1">
+                        <!-- Các bài đăng mẫu ban đầu -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. FOOTER & MÃ QR CHIA SẺ NHANH -->
+    <footer class="bg-white border-t-4 border-amber-100 mt-12 pt-12 pb-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center pb-10 border-b border-slate-100">
+                <!-- Thông tin trang web -->
+                <div class="md:col-span-7 space-y-3 text-center md:text-left">
+                    <div class="inline-flex items-center gap-2.5">
+                        <span class="text-3xl">🌈</span>
+                        <span class="font-display font-extrabold text-2xl text-rose-500">tranthithuhien</span>
+                    </div>
+                    <p class="font-bold text-slate-700 text-base">
+                        Trang Web Giáo Dục Cảm Xúc Cho Trẻ Mầm Non — Cô Trần Thị Thu Hiền
+                    </p>
+                    <p class="text-slate-500 text-sm leading-relaxed max-w-xl mx-auto md:mx-0">
+                        "Mỗi cảm xúc của trẻ đều đáng được lắng nghe và trân trọng. Khi nhà trường và gia đình chung tay, mỗi ngày đến lớp của con sẽ là một ngày tràn ngập niềm vui và yêu thương."
+                    </p>
+                    <div class="pt-2 flex flex-wrap justify-center md:justify-start gap-2">
+                        <button onclick="copyShareLink()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5">
+                            <span>🔗</span> Sao chép đường dẫn chia sẻ phụ huynh
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mã QR minh họa SVG để phụ huynh quét nhanh -->
+                <div class="md:col-span-5 flex flex-col items-center md:items-end">
+                    <div class="bg-cream p-4 rounded-3xl border-2 border-dashed border-amber-300 flex items-center gap-4 shadow-sm max-w-xs">
+                        <!-- SVG QR Code sắc nét -->
+                        <div class="w-24 h-24 bg-white p-2 rounded-2xl border border-slate-200 shrink-0">
+                            <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-800">
+                                <!-- Góc định vị QR -->
+                                <path d="M10,10 h25 v25 h-25 z M15,15 v15 h15 v-15 z M19,19 h7 v7 h-7 z"/>
+                                <path d="M65,10 h25 v25 h-25 z M70,15 v15 h15 v-15 z M74,19 h7 v7 h-7 z"/>
+                                <path d="M10,65 h25 v25 h-25 z M15,70 v15 h15 v-15 z M19,74 h7 v7 h-7 z"/>
+                                <!-- Dữ liệu QR cách điệu -->
+                                <rect x="42" y="12" width="6" height="6"/>
+                                <rect x="52" y="18" width="6" height="12"/>
+                                <rect x="42" y="28" width="6" height="6"/>
+                                <rect x="12" y="42" width="12" height="6"/>
+                                <rect x="30" y="42" width="6" height="12"/>
+                                <rect x="44" y="44" width="12" height="12" rx="3" fill="#F43F5E"/>
+                                <rect x="62" y="42" width="12" height="6"/>
+                                <rect x="82" y="42" width="8" height="12"/>
+                                <rect x="42" y="62" width="6" height="12"/>
+                                <rect x="54" y="68" width="12" height="6"/>
+                                <rect x="72" y="62" width="16" height="6"/>
+                                <rect x="44" y="82" width="14" height="8"/>
+                                <rect x="66" y="78" width="8" height="12"/>
+                                <rect x="80" y="76" width="10" height="14"/>
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-xs font-extrabold uppercase text-rose-500 tracking-wide">Quét Mã QR</span>
+                            <p class="font-bold text-slate-800 text-sm mt-0.5">Truy cập nhanh trên điện thoại</p>
+                            <p class="text-xs text-slate-500 mt-1">Chia sẻ dễ dàng cho phụ huynh trong lớp</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6 text-center text-xs sm:text-sm text-slate-400 font-medium">
+                © 2026 <strong class="text-slate-600">tranthithuhien</strong> • Thiết kế dành riêng cho công tác Giáo dục Cảm xúc Trẻ Mầm Non.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL BÀI TẬP THỔI BÓNG HÍT THỞ GIÚP BÉ BÌNH TĨNH -->
+    <div id="breathing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-6 sm:p-8 text-center relative shadow-2xl border-4 border-teal-200">
+            <button onclick="closeBreathingModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+                ✕
+            </button>
+            <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 font-bold text-xs">Bài Tập Điều Hòa Cảm Xúc</span>
+            <h3 class="font-display font-extrabold text-2xl text-slate-800 mt-2">Thổi Quả Bóng Khổng Lồ 🎈</h3>
+            <p class="text-slate-600 text-sm mt-1">Bé hãy nhìn quả bóng: Hít vào thật sâu khi bóng to lên, và thở ra nhẹ nhàng khi bóng nhỏ lại nhé!</p>
+
+            <div class="my-8 flex items-center justify-center h-44">
+                <div class="w-32 h-32 rounded-full bg-gradient-to-tr from-teal-400 to-sky-300 flex items-center justify-center text-white font-extrabold text-lg shadow-lg breathing-circle">
+                    Hít vào...<br>Thở ra...
+                </div>
+            </div>
+
+            <button onclick="closeBreathingModal()" class="w-full py-3 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white font-bold shadow btn-bounce">
+                Con đã thấy bình tĩnh và vui hơn rồi! 🌟
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT XỬ LÝ TƯƠNG TÁC -->
+    <script>
+        // 1. Dữ liệu 6 cảm xúc cốt lõi cho trẻ mầm non
+        const emotionsData = {
+            happy: {
+                key: 'happy',
+                name: 'Vui Vẻ',
+                emoji: '😄',
+                colorBg: 'bg-amber-100',
+                colorBorder: 'border-amber-300',
+                colorText: 'text-amber-700',
+                notes: ['C5', 'E5', 'G5', 'C6'],
+                desc: 'Mắt bé sáng lấp lánh, miệng cười tươi tắn, cơ thể tràn đầy năng lượng và muốn chia sẻ niềm vui với mọi người xung quanh.',
+                tip: 'Ba mẹ hãy khen ngợi cụ thể hành động của con, cùng con vỗ tay ăn mừng hoặc vẽ lại khoảnh khắc vui vẻ này vào sổ tay cảm xúc nhé!'
+            },
+            sad: {
+                key: 'sad',
+                name: 'Buồn Bã',
+                emoji: '😢',
+                colorBg: 'bg-sky-100',
+                colorBorder: 'border-sky-300',
+                colorText: 'text-sky-700',
+                notes: ['E4', 'D4', 'C4'],
+                desc: 'Mắt bé rưng rưng, khóe miệng trễ xuống, bé ít nói hơn và thường muốn tìm một cái ôm ấm áp từ ba mẹ hoặc cô giáo.',
+                tip: 'Ba mẹ hãy ôm con vào lòng, công nhận cảm xúc của con ("Mẹ biết con đang buồn vì...") và cùng con ôm chú gấu bông yêu thích để vơi đi nỗi buồn.'
+            },
+            angry: {
+                key: 'angry',
+                name: 'Tức Giận',
+                emoji: '😠',
+                colorBg: 'bg-rose-100',
+                colorBorder: 'border-rose-300',
+                colorText: 'text-rose-700',
+                notes: ['C3', 'C#3', 'C3'],
+                desc: 'Lông mày bé nhíu lại, mặt đỏ bừng, hai tay nắm chặt và bé có thể muốn la hét hoặc giậm chân khi không vừa ý.',
+                tip: 'Hướng dẫn bé dừng lại, thực hiện bài tập "Thổi bóng hít thở" 3 lần thật sâu hoặc đếm từ 1 đến 5 trước khi nói ra điều con muốn.'
+            },
+            surprised: {
+                key: 'surprised',
+                name: 'Ngạc Nhiên',
+                emoji: '😲',
+                colorBg: 'bg-purple-100',
+                colorBorder: 'border-purple-300',
+                colorText: 'text-purple-700',
+                notes: ['C4', 'G4', 'B4'],
+                desc: 'Đôi mắt bé mở to tròn xoe, miệng chữ O đầy thích thú khi gặp một điều mới lạ, bất ngờ trong cuộc sống.',
+                tip: 'Khuyến khích trí tò mò của con bằng cách đặt câu hỏi gợi mở: "Con thấy điều gì kỳ diệu thế? Kể cho ba mẹ nghe với nào!"'
+            },
+            scared: {
+                key: 'scared',
+                name: 'Sợ Hãi',
+                emoji: '😨',
+                colorBg: 'bg-indigo-100',
+                colorBorder: 'border-indigo-300',
+                colorText: 'text-indigo-700',
+                notes: ['F4', 'E4', 'Eb4'],
+                desc: 'Bé nép sát vào người lớn, tim đập nhanh hơn khi nghe tiếng động lớn, bóng tối hoặc môi trường lạ lẫm.',
+                tip: 'Nắm chặt tay con để truyền cảm giác an toàn, giải thích nhẹ nhàng cho con hiểu sự vật xung quanh và cùng con vượt qua nỗi sợ từng bước nhỏ.'
+            },
+            love: {
+                key: 'love',
+                name: 'Yêu Thương',
+                emoji: '🥰',
+                colorBg: 'bg-pink-100',
+                colorBorder: 'border-pink-300',
+                colorText: 'text-pink-700',
+                notes: ['C5', 'E5', 'A5', 'G5'],
+                desc: 'Ánh mắt trìu mến, nụ cười dịu dàng, bé thích ôm hôn, chia sẻ đồ chơi và giúp đỡ ba mẹ, bạn bè.',
+                tip: 'Cùng con tạo thói quen nói lời "Con yêu ba mẹ", "Cảm ơn bạn" mỗi ngày để nuôi dưỡng trái tim nhân ái và sự gắn kết.'
+            }
+        };
+
+        let currentEmotionKey = 'happy';
+
+        // 2. Dữ liệu Hoạt động giáo dục cảm xúc tại lớp học
+        const activitiesData = [
+            {
+                id: 1,
+                category: 'story',
+                categoryLabel: '📖 Truyện kể',
+                week: 'Tuần 1 • Chủ đề Bản Thân',
+                title: 'Câu chuyện: Chú Thỏ Con Biết Lắng Nghe',
+                desc: 'Qua câu chuyện về bạn Thỏ Con, các bé học cách nhận biết khi bạn buồn và biết nói lời an ủi dịu dàng.',
+                homeTip: 'Ba mẹ hãy hỏi bé: "Nếu bạn của con bị ngã, con sẽ làm gì để giúp bạn vui lên?"',
+                icon: '🐰',
+                bgColor: 'bg-amber-50',
+                badgeColor: 'bg-amber-100 text-amber-800'
+            },
+            {
+                id: 2,
+                category: 'game',
+                categoryLabel: '🎲 Trò chơi',
+                week: 'Tuần 2 • Nhận Diện Khuôn Mặt',
+                title: 'Trò chơi: Chiếc Gương Cảm Xúc Kỳ Diệu',
+                desc: 'Cô Thu Hiền cùng các bé soi gương và thi xem ai tạo được khuôn mặt Vui, Buồn, Ngạc nhiên giống nhất.',
+                homeTip: 'Trước giờ đi ngủ, ba mẹ hãy chơi trò "Đoán biểu cảm khuôn mặt" cùng bé trong 5 phút.',
+                icon: '🪞',
+                bgColor: 'bg-sky-50',
+                badgeColor: 'bg-sky-100 text-sky-800'
+            },
+            {
+                id: 3,
+                category: 'art',
+                categoryLabel: '🖌️ Tạo hình',
+                week: 'Tuần 3 • Sắc Màu Cảm Xúc',
+                title: 'Tạo hình: Vẽ Chiếc Lọ Hạnh Phúc Của Bé',
+                desc: 'Các bé tự tay tô màu những ngôi sao cảm xúc và bỏ vào chiếc lọ mỗi khi làm được việc tốt giúp đỡ bạn.',
+                homeTip: 'Ba mẹ có thể chuẩn bị một chiếc hộp nhỏ ở nhà để bé bỏ sticker mỗi khi con ngoan.',
+                icon: '🏺',
+                bgColor: 'bg-rose-50',
+                badgeColor: 'bg-rose-100 text-rose-800'
+            },
+            {
+                id: 4,
+                category: 'game',
+                categoryLabel: '🎲 Trò chơi',
+                week: 'Tuần 4 • Kiểm Soát Cơn Giận',
+                title: 'Thực hành: Góc Bình Yên & Thổi Bóng Bay',
+                desc: 'Cô hướng dẫn trẻ khi tức giận hãy đi tới "Góc Bình Yên" của lớp, ôm gối mềm và hít thở sâu như thổi bóng.',
+                homeTip: 'Khi bé ăn vạ, ba mẹ hãy giữ bình tĩnh và nhắc bé nhớ đến "Quả bóng hít thở" của cô Hiền.',
+                icon: '🎈',
+                bgColor: 'bg-emerald-50',
+                badgeColor: 'bg-emerald-100 text-emerald-800'
+            },
+            {
+                id: 5,
+                category: 'story',
+                categoryLabel: '📖 Truyện kể',
+                week: 'Tuần 5 • Gia Đình Yêu Thương',
+                title: 'Đóng vai: Bàn Tay Yêu Thương Của Bé',
+                desc: 'Trẻ tập đóng vai ba mẹ chăm sóc em bé, qua đó thấu hiểu tình cảm và sự vất vả của người thân.',
+                homeTip: 'Khuyến khích bé giúp ba mẹ những việc vừa sức như lấy khăn, cất dép gọn gàng.',
+                icon: '🫶',
+                bgColor: 'bg-purple-50',
+                badgeColor: 'bg-purple-100 text-purple-800'
+            },
+            {
+                id: 6,
+                category: 'art',
+                categoryLabel: '🎲 Trò chơi',
+                week: 'Tuần 6 • Giao Tiếp Tích Cực',
+                title: 'Vòng Tròn Chia Sẻ Buổi Sáng',
+                desc: 'Mỗi sáng đến lớp, các bé chọn thẻ cảm xúc gắn lên bảng tên để cô Hiền biết tâm trạng của từng con.',
+                homeTip: 'Trên đường đưa con đi học, ba mẹ hãy hỏi: "Hôm nay con muốn chọn thẻ cảm xúc màu gì?"',
+                icon: '🌻',
+                bgColor: 'bg-orange-50',
+                badgeColor: 'bg-orange-100 text-orange-800'
+            }
+        ];
+
+        // 3. Dữ liệu Bảng tin kết nối mẫu ban đầu
+        let communityPosts = [
+            {
+                childName: 'Bé Bảo An (Lớp Chồi)',
+                mood: '😄 Rất vui vẻ',
+                note: 'Sáng nay ngủ dậy Bảo An tự giác đánh răng và nhắc mẹ mở web của cô Thu Hiền để chọn mặt cười trước khi đi học ạ!',
+                time: 'Hôm nay, 07:30',
+                teacherReply: 'Cô Hiền khen Bảo An giỏi quá! Sáng nay đến lớp con chào cô rất to và vui vẻ chơi cùng các bạn ạ ❤️'
+            },
+            {
+                childName: 'Bé Gia Huy (Lớp Chồi)',
+                mood: '🥰 Háo hức',
+                note: 'Tối qua con kể say sưa về câu chuyện Chú Thỏ Con cô dạy và còn thực hành thổi bóng hít thở cùng ba nữa cô ơi.',
+                time: 'Hôm qua, 20:15',
+                teacherReply: 'Tuyệt vời quá ba mẹ ơi! Gia Huy rất chăm chú nghe kể chuyện và biết chia sẻ đồ chơi với bạn ở lớp đấy ạ 🌟'
+            }
+        ];
+
+        // Khởi tạo âm thanh bằng Tone.js
+        function playEmotionSound(key) {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.02, decay: 0.1, sustain: 0.1, release: 0.5 }
+                    }).toDestination();
+                    
+                    const notes = emotionsData[key]?.notes || ['C5', 'E5', 'G5'];
+                    const now = Tone.now();
+                    notes.forEach((note, idx) => {
+                        synth.triggerAttackRelease(note, '8n', now + idx * 0.15);
+                    });
+                }
+            } catch (e) {
+                console.log('Âm thanh đang chờ tương tác người dùng');
+            }
+        }
+
+        // Render lưới 6 thẻ cảm xúc
+        function renderEmotionCards() {
+            const grid = document.getElementById('emotion-grid');
+            grid.innerHTML = Object.values(emotionsData).map(item => `
+                <button onclick="selectEmotion('${item.key}')" 
+                    id="card-${item.key}"
+                    class="emotion-card p-4 sm:p-5 rounded-3xl ${item.colorBg} border-4 ${item.key === currentEmotionKey ? 'border-slate-800 scale-105 shadow-lg' : item.colorBorder} flex flex-col items-center justify-center text-center btn-bounce focus:outline-none">
+                    <span class="text-5xl sm:text-6xl mb-2 drop-shadow-sm">${item.emoji}</span>
+                    <span class="font-display font-extrabold text-base sm:text-lg ${item.colorText}">${item.name}</span>
+                </button>
+            `).join('');
+        }
+
+        // Chọn một cảm xúc và cập nhật khung chi tiết
+        function selectEmotion(key) {
+            currentEmotionKey = key;
+            const data = emotionsData[key];
+            if (!data) return;
+
+            playEmotionSound(key);
+            renderEmotionCards();
+
+            const detailEmoji = document.getElementById('detail-emoji');
+            const detailName = document.getElementById('detail-name');
+            const detailDesc = document.getElementById('detail-desc');
+            const detailTip = document.getElementById('detail-tip');
+
+            detailEmoji.textContent = data.emoji;
+            detailName.textContent = data.name;
+            detailName.className = `font-display font-extrabold text-2xl ${data.colorText}`;
+            detailDesc.textContent = data.desc;
+            detailTip.textContent = data.tip;
+
+            // Hiệu ứng nảy nhẹ cho emoji chi tiết
+            detailEmoji.classList.remove('scale-110');
+            void detailEmoji.offsetWidth;
+            detailEmoji.classList.add('scale-110');
+            setTimeout(() => detailEmoji.classList.remove('scale-110'), 300);
+        }
+
+        // Render danh sách hoạt động lớp học
+        function renderActivities(filter = 'all') {
+            const grid = document.getElementById('activities-grid');
+            const filtered = filter === 'all' 
+                ? activitiesData 
+                : activitiesData.filter(act => act.category === filter);
+
+            grid.innerHTML = filtered.map(act => `
+                <article class="bg-white rounded-3xl p-6 border-2 border-slate-100 card-shadow flex flex-col justify-between hover:border-sky-200 transition-all">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${act.badgeColor}">
+                                ${act.categoryLabel}
+                            </span>
+                            <span class="text-xs font-bold text-slate-400">${act.week}</span>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl ${act.bgColor} flex items-center justify-center text-3xl mb-4">
+                            ${act.icon}
+                        </div>
+                        <h3 class="font-display font-extrabold text-xl text-slate-800 mb-2 leading-snug">
+                            ${act.title}
+                        </h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            ${act.desc}
+                        </p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-100">
+                        <p class="text-xs font-bold text-amber-800 mb-1">🏡 Gợi ý thực hành tại nhà:</p>
+                        <p class="text-xs text-slate-700 leading-relaxed">${act.homeTip}</p>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Lọc hoạt động
+        function filterActivities(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === category) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-xl font-bold text-sm bg-sky-500 text-white shadow transition-all';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl font-bold text-sm bg-white text-slate-600 hover:bg-sky-50 border border-slate-200 transition-all';
+                }
+            });
+            renderActivities(category);
+        }
+
+        // Render Bảng tin kết nối phụ huynh
+        function renderCommunityFeed() {
+            const feed = document.getElementById('community-feed');
+            feed.innerHTML = communityPosts.map(post => `
+                <div class="bg-white rounded-2xl p-5 border-2 border-amber-100 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-slate-800 text-sm sm:text-base">${escapeHTML(post.childName)}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">${escapeHTML(post.mood)}</span>
+                        </div>
+                        <span class="text-xs text-slate-400 font-medium">${post.time}</span>
+                    </div>
+                    <p class="text-slate-600 text-sm leading-relaxed">"${escapeHTML(post.note)}"</p>
+                    ${post.teacherReply ? `
+                        <div class="bg-sky-50 rounded-xl p-3 border-l-4 border-sky-400 text-xs sm:text-sm text-sky-900">
+                            <strong class="font-extrabold">👩‍🏫 Cô Trần Thị Thu Hiền:</strong> ${escapeHTML(post.teacherReply)}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Chống XSS khi hiển thị nội dung người dùng nhập
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Xử lý gửi form Nhật ký cảm xúc
+        document.getElementById('parent-checkin-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const childName = document.getElementById('child-name').value.trim();
+            const mood = document.querySelector('input[name="childMood"]:checked').value;
+            const note = document.getElementById('parent-note').value.trim();
+
+            if (!childName || !note) return;
+
+            const newPost = {
+                childName: childName,
+                mood: mood,
+                note: note,
+                time: 'Vừa xong',
+                teacherReply: 'Cảm ơn ba mẹ đã chia sẻ! Cô Thu Hiền đã nhận được thông tin cảm xúc của bé hôm nay ạ 💖'
+            };
+
+            communityPosts.unshift(newPost);
+            renderCommunityFeed();
+            playEmotionSound('happy');
+            showToast('💌 Đã gửi chia sẻ cảm xúc của bé tới cô Thu Hiền!');
+
+            // Reset form
+            document.getElementById('child-name').value = '';
+            document.getElementById('parent-note').value = '';
+        });
+
+        // Hiển thị thông báo Toast
+        function showToast(message, icon = '🌟') {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3500);
+        }
+
+        // Sao chép đường dẫn chia sẻ
+        function copyShareLink() {
+            const dummyInput = document.createElement('input');
+            dummyInput.value = window.location.href;
+            document.body.appendChild(dummyInput);
+            dummyInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummyInput);
+            showToast('🔗 Đã sao chép đường dẫn trang web tranthithuhien!', '✅');
+        }
+
+        // Điều khiển Modal Thổi bóng hít thở
+        function openBreathingModal() {
+            const modal = document.getElementById('breathing-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBreathingModal() {
+            const modal = document.getElementById('breathing-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            playEmotionSound('love');
+        }
+
+        // Toggle Menu Mobile
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Đóng menu mobile khi bấm vào link
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                document.getElementById('mobile-menu').classList.add('hidden');
+            });
+        });
+
+        // Khởi tạo giao diện khi tải trang
+        window.onload = function() {
+            renderEmotionCards();
+            renderActivities('all');
+            renderCommunityFeed();
+        };
+    </script>
+</body>
+</html>
